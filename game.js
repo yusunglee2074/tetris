@@ -56,6 +56,31 @@ class Tetris {
         }
     }
 
+    rotate(piece) {
+        var newPiece = [];
+        for(var x = 0; x < piece[0].length; x++) {
+            newPiece[x] = [];
+            for(var y = piece.length - 1; y >= 0; y--) {
+                newPiece[x][piece.length - 1 - y] = piece[y][x];
+            }
+        }
+        return newPiece;
+    }
+
+    clearLines() {
+        for(var y = 19; y >= 0; y--) {
+            var full = true;
+            for(var x = 0; x < 10; x++) {
+                if(!this.board[y][x]) { full = false; break; }
+            }
+            if(full) {
+                this.board.splice(y, 1);
+                this.board.unshift([0,0,0,0,0,0,0,0,0,0]);
+                y++;
+            }
+        }
+    }
+
     draw() {
         this.ctx.fillStyle = '#eee';
         this.ctx.fillRect(0, 0, 200, 400);
@@ -83,6 +108,10 @@ class Tetris {
             if(e.keyCode == 37 && !self.collision(self.x-1, self.y, self.piece)) self.x--;
             if(e.keyCode == 39 && !self.collision(self.x+1, self.y, self.piece)) self.x++;
             if(e.keyCode == 40 && !self.collision(self.x, self.y+1, self.piece)) self.y++;
+            if(e.keyCode == 38) {
+                var rotated = self.rotate(self.piece);
+                if(!self.collision(self.x, self.y, rotated)) self.piece = rotated;
+            }
             self.draw();
         });
     }
@@ -92,6 +121,7 @@ class Tetris {
             this.y++;
         } else {
             this.merge();
+            this.clearLines();
             this.newPiece();
         }
         this.draw();
