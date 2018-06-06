@@ -22,12 +22,37 @@ class Tetris {
         this.x = 0;
         this.y = 0;
         this.newPiece();
+        this.start();
     }
 
     newPiece() {
         this.piece = this.pieces[Math.floor(Math.random() * this.pieces.length)];
         this.x = 3;
         this.y = 0;
+    }
+
+    collision(px, py, piece) {
+        for(var y = 0; y < piece.length; y++) {
+            for(var x = 0; x < piece[y].length; x++) {
+                if(piece[y][x]) {
+                    var nx = px + x;
+                    var ny = py + y;
+                    if(nx < 0 || nx >= 10 || ny >= 20) return true;
+                    if(ny >= 0 && this.board[ny][nx]) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    merge() {
+        for(var y = 0; y < this.piece.length; y++) {
+            for(var x = 0; x < this.piece[y].length; x++) {
+                if(this.piece[y][x]) {
+                    this.board[this.y+y][this.x+x] = 1;
+                }
+            }
+        }
     }
 
     draw() {
@@ -50,7 +75,21 @@ class Tetris {
             }
         }
     }
+
+    update() {
+        if(!this.collision(this.x, this.y+1, this.piece)) {
+            this.y++;
+        } else {
+            this.merge();
+            this.newPiece();
+        }
+        this.draw();
+    }
+
+    start() {
+        var self = this;
+        setInterval(function() { self.update(); }, 500);
+    }
 }
 
 var game = new Tetris();
-game.draw();
