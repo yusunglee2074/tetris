@@ -21,6 +21,7 @@ class Tetris {
         this.piece = null;
         this.x = 0;
         this.y = 0;
+        this.gameover = false;
         this.newPiece();
         this.setupInput();
         this.start();
@@ -30,6 +31,10 @@ class Tetris {
         this.piece = this.pieces[Math.floor(Math.random() * this.pieces.length)];
         this.x = 3;
         this.y = 0;
+        if(this.collision(this.x, this.y, this.piece)) {
+            this.gameover = true;
+            alert('게임오버');
+        }
     }
 
     collision(px, py, piece) {
@@ -105,6 +110,7 @@ class Tetris {
     setupInput() {
         var self = this;
         document.addEventListener('keydown', function(e) {
+            if(self.gameover) return;
             if(e.keyCode == 37 && !self.collision(self.x-1, self.y, self.piece)) self.x--;
             if(e.keyCode == 39 && !self.collision(self.x+1, self.y, self.piece)) self.x++;
             if(e.keyCode == 40 && !self.collision(self.x, self.y+1, self.piece)) self.y++;
@@ -117,6 +123,7 @@ class Tetris {
     }
 
     update() {
+        if(this.gameover) return;
         if(!this.collision(this.x, this.y+1, this.piece)) {
             this.y++;
         } else {
