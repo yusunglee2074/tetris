@@ -22,6 +22,7 @@ class Tetris {
         this.x = 0;
         this.y = 0;
         this.newPiece();
+        this.setupInput();
         this.start();
     }
 
@@ -74,6 +75,16 @@ class Tetris {
                 }
             }
         }
+    }
+
+    setupInput() {
+        var self = this;
+        document.addEventListener('keydown', function(e) {
+            if(e.keyCode == 37 && !self.collision(self.x-1, self.y, self.piece)) self.x--;
+            if(e.keyCode == 39 && !self.collision(self.x+1, self.y, self.piece)) self.x++;
+            if(e.keyCode == 40 && !self.collision(self.x, self.y+1, self.piece)) self.y++;
+            self.draw();
+        });
     }
 
     update() {
